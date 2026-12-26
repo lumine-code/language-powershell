@@ -1,15 +1,11 @@
-const { describe, beforeEach, afterEach, it } = require("node:test");
+const { describe, beforeEach, it } = require("node:test");
 const assert = require("node:assert/strict");
 describe("PowerShell upstream syntax and folding regressions", () => {
   let editor;
 
-  beforeEach(async () => {
-    await lumine.packages.activatePackage("language-powershell");
-    editor = await lumine.workspace.open();
-    editor.setGrammar(lumine.grammars.grammarForScopeName("source.powershell"));
+  beforeEach(async (t) => {
+    editor = await globalThis.grammarFixtures.open(t, "language-powershell", "source.powershell");
   });
-
-  afterEach(() => editor?.destroy());
 
   for (const [name, text] of [
     ["region", "#region Utilities\nGet-ChildItem .\n#endregion\n"],
