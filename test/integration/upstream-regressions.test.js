@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("PowerShell upstream syntax and folding regressions", () => {
   let editor;
 
@@ -16,9 +18,9 @@ describe("PowerShell upstream syntax and folding regressions", () => {
   ]) {
     it(`folds a ${name} comment block`, async () => {
       editor.setText(text);
-      expect(await editor.whenGrammarSettled()).toBe(true);
+      assert.equal(await editor.whenGrammarSettled(), true);
       editor.foldBufferRow(0);
-      expect(editor.isFoldedAtBufferRow(0)).toBe(true);
+      assert.equal(editor.isFoldedAtBufferRow(0), true);
     });
   }
 
@@ -29,12 +31,12 @@ describe("PowerShell upstream syntax and folding regressions", () => {
   ]) {
     it(`parses native arguments in ${text.trim()}`, async () => {
       editor.setText(text);
-      expect(await editor.whenGrammarSettled()).toBe(true);
+      assert.equal(await editor.whenGrammarSettled(), true);
       const root = editor.getSyntaxNodeAtBufferPosition([0, 0], (node) => !node.parent);
-      expect(root.hasError).toBe(false);
-      expect(root.descendantsOfType("command").length).toBe(1);
+      assert.equal(root.hasError, false);
+      assert.equal(root.descendantsOfType("command").length, 1);
       if (text.includes("&")) {
-        expect(root.descendantsOfType("background_operator").length).toBe(1);
+        assert.equal(root.descendantsOfType("background_operator").length, 1);
       }
     });
   }

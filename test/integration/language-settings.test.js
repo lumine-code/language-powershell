@@ -1,7 +1,8 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("powershell editing settings", () => {
   let editor;
   beforeEach(async () => {
-    jasmine.useRealClock();
     editor = null;
     await lumine.packages.activatePackage("language-powershell");
   });
@@ -10,17 +11,17 @@ describe("powershell editing settings", () => {
     editor ??= await lumine.workspace.open();
     editor.setGrammar(lumine.grammars.grammarForScopeName(scope));
     editor.setText(text);
-    expect(await editor.whenGrammarSettled()).toBe(true);
+    assert.equal(await editor.whenGrammarSettled(), true);
     editor.update({ autoIndent: false });
   }
   for (const [scope, line, block] of [["source.powershell", "#", ["<#", "#>"]]]) {
     it("exposes line and block comment metadata in " + scope, async () => {
       await start(scope);
-      expect(await editor.getCommentDelimitersForBufferPosition([0, 0])).toEqual({ line, block });
+      assert.deepEqual(await editor.getCommentDelimitersForBufferPosition([0, 0]), { line, block });
       await editor.toggleLineCommentsForBufferRows(0, 0);
-      expect(editor.getText()).toBe(line + " value");
+      assert.equal(editor.getText(), line + " value");
       await editor.toggleLineCommentsForBufferRows(0, 0);
-      expect(editor.getText()).toBe("value");
+      assert.equal(editor.getText(), "value");
     });
     it("round trips block comments using the advertised delimiters in " + scope, async () => {
       await start(scope);
@@ -29,9 +30,9 @@ describe("powershell editing settings", () => {
         commentStrings: { commentStartString: block[0], commentEndString: block[1] },
       };
       await editor.toggleLineCommentsForBufferRows(0, 0, options);
-      expect(editor.getText()).toBe(block[0] + " value " + block[1]);
+      assert.equal(editor.getText(), block[0] + " value " + block[1]);
       await editor.toggleLineCommentsForBufferRows(0, 0, options);
-      expect(editor.getText()).toBe("value");
+      assert.equal(editor.getText(), "value");
     });
   }
   it("keeps language identifier characters inside word selection", async () => {
@@ -41,9 +42,7 @@ describe("powershell editing settings", () => {
     ]) {
       await start(scope, text);
       editor.setCursorBufferPosition([0, column]);
-      expect(editor.getWordUnderCursor())
-        .withContext(scope + " " + text)
-        .toBe(expected);
+      assert.equal(editor.getWordUnderCursor(), expected, scope + " " + text);
     }
   });
   it("selects executable PowerShell scripts without requiring a final newline", () => {
@@ -56,16 +55,17 @@ describe("powershell editing settings", () => {
       "#!/usr/bin/env powershell.exe",
       "#!/usr/bin/env.exe -S pwsh.exe -NoProfile",
     ])
-      expect(lumine.grammars.selectGrammar("script", text).scopeName).toBe("source.powershell");
+      assert.equal(lumine.grammars.selectGrammar("script", text).scopeName, "source.powershell");
     for (const text of [
       "#!/usr/bin/env pwsh-tool",
       "#!/usr/bin/pwsh.exe-wrapper",
       "#!/usr/bin/env.exe -S bash -c pwsh.exe",
       "#!/usr/bin/env bash -c pwsh",
     ])
-      expect(lumine.grammars.selectGrammar("script", text).scopeName).not.toBe("source.powershell");
-    expect(
+      assert.notEqual(lumine.grammars.selectGrammar("script", text).scopeName, "source.powershell");
+    assert.notEqual(
       lumine.grammars.selectGrammar("Custom.Format.ps1xml", "<Configuration/>").scopeName,
-    ).not.toBe("source.powershell");
+      "source.powershell",
+    );
   });
 });
